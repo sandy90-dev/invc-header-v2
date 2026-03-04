@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INVC Header Slots — V2 [PREVIEW: larger fonts]</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,800;1,300;1,600&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F5F0; --surface: #FFFFFF; --surface2: #F0EDE8; --surface3: #E8E4DE;
+  --border: rgba(0,0,0,0.07); --border-m: rgba(0,0,0,0.13); --border-hi: rgba(0,0,0,0.22);
+  --ink: #1A1814; --ink-m: rgba(26,24,20,0.5); --ink-d: rgba(26,24,20,0.28);
+  --anchor: #DE1A58; --anchor-d: rgba(222,26,88,0.08); --anchor-m: rgba(222,26,88,0.22);
+  --ctx: #1A05A2; --ctx-d: rgba(26,5,162,0.08); --ctx-m: rgba(26,5,162,0.2);
+  --green: #1A7A4A; --green-d: rgba(26,122,74,0.08);
+  --blank: #8F0177; --blank-d: rgba(143,1,119,0.08); --blank-m: rgba(143,1,119,0.22);
+  --mono: 'JetBrains Mono', monospace; --display: 'Fraunces', serif; --sans: 'DM Sans', sans-serif;
+  --r: 10px; --r-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: var(--sans); background: var(--bg); color: var(--ink); overflow-x: hidden; }
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; align-items: center; justify-content: space-between; height: 66px; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-logo { font-family: var(--display); font-size: 22px; font-weight: 800; color: var(--ink); letter-spacing: -0.3px; }
+.topbar-logo em { color: var(--anchor); font-style: italic; }
+.topbar-divider { width: 1px; height: 24px; background: var(--border-m); }
+.round-tabs { display: flex; gap: 2px; }
+.rtab { padding: 8px 18px; border-radius: 20px; font-family: var(--mono); font-size: 14px; cursor: pointer; transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1); border: 1px solid transparent; color: var(--ink-m); background: transparent; letter-spacing: 0.3px; }
+.rtab:hover { background: var(--surface2); color: var(--ink); transform: translateY(-1px); }
+.rtab.active { background: var(--ink); color: var(--bg); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.btn-export { padding: 10px 22px; background: #F67D31; color: white; border: none; border-radius: var(--r-sm); font-family: var(--mono); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; letter-spacing: 0.3px; }
+.btn-export:hover { opacity: 0.88; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(160,82,45,0.3); }
+.btn-ghost { padding: 10px 20px; background: transparent; color: var(--ink-m); border: 1px solid var(--border-m); border-radius: var(--r-sm); font-family: var(--mono); font-size: 14px; cursor: pointer; transition: all 0.15s; }
+.btn-ghost:hover { border-color: var(--border-hi); color: var(--ink); }
+.progress-strip { height: 3px; background: var(--surface3); overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #DE1A58, #8F0177, #1A05A2); transition: width 0.6s cubic-bezier(0.34,1.2,0.64,1); position: relative; }
+.progress-fill::after { content:''; position:absolute; right:0; top:0; bottom:0; width:40px; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4)); animation: shimmer 1.5s ease infinite; }
+@keyframes shimmer { 0%,100%{opacity:0} 50%{opacity:1} }
+.main { flex: 1; display: flex; overflow: hidden; }
+.sidebar { width: 440px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; }
+.sidebar-header { padding: 18px 18px 14px; border-bottom: 1px solid var(--border); }
+.sidebar-title { font-family: var(--mono); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-d); margin-bottom: 12px; }
+.search-input { width: 100%; padding: 11px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm); font-family: var(--sans); font-size: 16px; color: var(--ink); outline: none; transition: all 0.15s; }
+.search-input:focus { border-color: var(--border-hi); background: var(--surface); }
+.search-input::placeholder { color: var(--ink-d); }
+.sidebar-body { flex: 1; overflow-y: auto; padding: 8px 10px 20px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; align-content: start; }
+.sidebar-body::-webkit-scrollbar { width: 3px; }
+.sidebar-body::-webkit-scrollbar-thumb { background: var(--border-m); border-radius: 3px; }
+.card-section-label { grid-column: 1 / -1; font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-d); padding: 10px 4px 5px; }
+.field-card { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px 10px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface); cursor: grab; transition: all 0.18s cubic-bezier(0.34,1.56,0.64,1); user-select: none; box-shadow: var(--shadow); }
+.field-card:hover { border-color: var(--border-m); transform: translateY(-2px) scale(1.02); box-shadow: var(--shadow-lg); }
+.field-card:active { transform: scale(0.97); }
+.field-card.dragging { opacity: 0.25; }
+.field-card.used-anchor { background: var(--anchor-d); border-color: var(--anchor-m); }
+.field-card.used-ctx { background: var(--ctx-d); border-color: var(--ctx-m); }
+.fc-icon { font-size: 18px; }
+.fc-label { font-size: 13px; color: var(--ink); line-height: 1.3; }
+.fc-badge { font-family: var(--mono); font-size: 10px; padding: 2px 5px; border-radius: 3px; }
+.fc-badge.ab { background: var(--anchor-d); color: var(--anchor); border: 1px solid var(--anchor-m); }
+.fc-badge.cb { background: var(--ctx-d); color: var(--ctx); }
+.blank-card { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-sm); border: 1.5px dashed var(--blank-m); background: var(--blank-d); cursor: grab; transition: all 0.18s cubic-bezier(0.34,1.56,0.64,1); user-select: none; }
+.blank-card:hover { border-color: var(--blank); transform: translateY(-1px); }
+.blank-input { flex: 1; background: transparent; border: none; border-bottom: 1px dashed var(--blank-m); outline: none; font-family: var(--sans); font-size: 14px; color: var(--blank); cursor: text; min-width: 0; padding: 2px 0; }
+.blank-input::placeholder { color: var(--blank-m); }
+.add-blank-btn { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: var(--r-sm); border: 1.5px dashed var(--border-m); background: transparent; cursor: pointer; font-size: 14px; color: var(--ink-d); font-family: var(--sans); transition: all 0.15s; width: 100%; margin-top: 2px; }
+.add-blank-btn:hover { border-color: var(--blank); color: var(--blank); background: var(--blank-d); }
+.canvas { flex: 1; overflow-y: auto; padding: 32px 36px 80px; }
+.canvas::-webkit-scrollbar { width: 4px; }
+.canvas::-webkit-scrollbar-thumb { background: var(--border-m); border-radius: 4px; }
+.r1-eyebrow { font-family: var(--mono); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-d); margin-bottom: 8px; }
+.r1-title { font-family: var(--display); font-size: 40px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; margin-bottom: 8px; }
+.r1-title em { color: var(--anchor); font-style: italic; }
+.r1-desc { font-size: 18px; color: var(--ink-m); line-height: 1.7; max-width: 560px; }
+.anchor-slots { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 24px; }
+.ctx-slots { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; }
+.slot { border-radius: var(--r); border: 2px dashed; min-height: 130px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1); cursor: pointer; overflow: hidden; }
+.slot.anchor-slot { border-color: var(--anchor-m); background: var(--anchor-d); }
+.slot.ctx-slot { border-color: var(--ctx-m); background: var(--ctx-d); }
+.slot.drag-over { transform: scale(1.04); }
+.slot.drag-over.anchor-slot { border-color: var(--anchor); border-style: solid; background: rgba(222,26,88,0.14); box-shadow: 0 0 0 4px rgba(222,26,88,0.1); }
+.slot.drag-over.ctx-slot { border-color: var(--ctx); border-style: solid; background: rgba(26,5,162,0.14); box-shadow: 0 0 0 4px rgba(26,5,162,0.1); }
+.slot-num { position: absolute; top: 10px; left: 12px; font-family: var(--mono); font-size: 12px; color: var(--ink-d); letter-spacing: 1px; }
+.slot-hint { font-size: 16px; color: var(--ink-d); text-align: center; padding: 0 12px; line-height: 1.5; }
+.slot-hint .pl { font-size: 26px; display: block; margin-bottom: 6px; opacity: 0.2; }
+.slot-filled { width: 100%; height: 100%; min-height: 130px; padding: 14px 14px 12px; display: flex; flex-direction: column; justify-content: center; position: relative; border-radius: calc(var(--r) - 2px); animation: slotFadeIn 0.18s ease; }
+@keyframes slotFadeIn { from{opacity:0} to{opacity:1} }
+.slot-filled.af { background: rgba(222,26,88,0.07); }
+.slot-filled.cf { background: rgba(26,5,162,0.07); }
+.slot-filled.bf { background: rgba(107,79,160,0.07); }
+.sf-icon { font-size: 28px; margin-bottom: 6px; }
+
+.sf-label { font-family: var(--display); font-size: 18px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.sf-sub { font-family: var(--mono); font-size: 12px; color: var(--ink-m); margin-top: 4px; }
+.sf-rm { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,0.06); border: none; cursor: pointer; color: var(--ink); font-size: 13px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; opacity: 0; }
+.slot:hover .sf-rm { opacity: 1; }
+.sf-rm:hover { background: rgba(0,0,0,0.14); transform: scale(1.15); }
+.wit-banner { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--anchor); border-radius: var(--r); padding: 16px 20px; margin-top: 24px; max-width: 580px; box-shadow: var(--shadow); animation: fadeSlide 0.4s ease; }
+@keyframes fadeSlide { from{transform:translateY(6px);opacity:0} to{transform:translateY(0);opacity:1} }
+.wit-label { font-family: var(--mono); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-d); margin-bottom: 6px; }
+.wit-text { font-size: 17px; color: var(--ink-m); line-height: 1.7; }
+.anchor-ref { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 20px; margin-bottom: 22px; box-shadow: var(--shadow); }
+.anchor-ref-label { font-family: var(--mono); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--anchor); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.anchor-ref-label::after { content:''; flex:1; height:1px; background:var(--anchor-m); }
+.anchor-ref-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.anchor-ref-tag { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--anchor-d); border: 1px solid var(--anchor-m); border-radius: var(--r-sm); font-size: 16px; color: var(--anchor); font-family: var(--display); font-weight: 600; }
+.anchor-ref-empty { font-size: 16px; color: var(--ink-d); font-style: italic; }
+.status-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+.snav-btn { padding: 8px 16px; border-radius: 20px; font-family: var(--mono); font-size: 13px; cursor: pointer; transition: all 0.18s cubic-bezier(0.34,1.56,0.64,1); border: 1.5px solid var(--border-m); background: var(--surface); color: var(--ink-m); letter-spacing: 0.3px; display: flex; align-items: center; gap: 6px; }
+.snav-btn:hover { border-color: var(--border-hi); color: var(--ink); transform: translateY(-1px); }
+.snav-btn.active { background: var(--ink); color: white; border-color: var(--ink); }
+.snav-btn.done { border-color: var(--ctx-m); color: var(--ctx); background: var(--ctx-d); }
+.snav-btn .sdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.snav-toggle { display:flex; align-items:center; gap:8px; padding:7px 14px; border-radius:20px; background:var(--surface); color:var(--ink-m); border:1.5px solid var(--border-m); font-family:var(--mono); font-size:13px; cursor:pointer; margin-bottom:16px; width:fit-content; transition:all 0.15s; }
+.snav-toggle:hover { border-color:var(--border-hi); color:var(--ink); }
+.snav-chevron { font-size:10px; opacity:0.5; }
+.status-info { border-radius: var(--r); padding: 16px 20px; margin-bottom: 22px; box-shadow: var(--shadow); border: 1px solid; transition: all 0.3s ease; }
+.status-info-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.status-name { font-family: var(--display); font-size: 22px; font-weight: 700; }
+.status-desc { font-size: 17px; color: var(--ink-m); line-height: 1.6; }
+.complete-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; background: var(--green-d); border: 1px solid rgba(26,122,74,0.2); border-radius: 20px; font-family: var(--mono); font-size: 12px; color: var(--green); animation: badgePop 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes badgePop { from{transform:scale(0)} to{transform:scale(1)} }
+.milestone-overlay { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; background: rgba(247,245,240,0.7); backdrop-filter: blur(8px); pointer-events: all; }
+.milestone-card { background: var(--surface); border: 1.5px solid var(--border-hi); border-radius: 20px; padding: 40px 52px; text-align: center; box-shadow: var(--shadow-lg); animation: milestoneIn 0.5s cubic-bezier(0.34,1.56,0.64,1); max-width: 420px; }
+@keyframes milestoneIn { from{transform:scale(0.7) translateY(40px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
+.milestone-out { animation: milestoneOut 0.3s ease forwards !important; }
+@keyframes milestoneOut { to{transform:scale(0.9) translateY(-20px);opacity:0} }
+.milestone-emoji { font-size: 64px; display: block; margin-bottom: 16px; animation: emojiWiggle 0.6s ease; }
+@keyframes emojiWiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-12deg)} 75%{transform:rotate(12deg)} }
+.milestone-title { font-family: var(--display); font-size: 30px; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.3px; }
+.milestone-sub { font-size: 17px; color: var(--ink-m); line-height: 1.6; }
+.milestone-btn { margin-top: 26px; padding: 13px 34px; background: var(--ink); color: var(--bg); border: none; border-radius: var(--r-sm); font-family: var(--mono); font-size: 15px; cursor: pointer; transition: all 0.15s; }
+.milestone-btn:hover { opacity: 0.85; }
+.confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 499; overflow: hidden; }
+.confetti-piece { position: absolute; animation: confettiFall linear forwards; }
+@keyframes confettiFall { 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(105vh) rotate(720deg);opacity:0} }
+.summary-screen { padding: 4px 0 20px; }
+.sum-title { font-family: var(--display); font-size: 40px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+.sum-title em { color: var(--anchor); font-style: italic; }
+.sum-sub { font-size: 18px; color: var(--ink-m); margin-bottom: 36px; }
+.sum-section { margin-bottom: 36px; }
+.sum-section-title { font-family: var(--mono); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-d); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.sum-anchor-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.sum-anchor-tag { display: flex; align-items: center; gap: 8px; padding: 11px 20px; background: var(--anchor-d); border: 1.5px solid var(--anchor-m); border-radius: var(--r-sm); font-family: var(--display); font-size: 17px; font-weight: 600; color: var(--anchor); animation: tagIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both; }
+@keyframes tagIn { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+.sum-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 14px; }
+.sum-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; box-shadow: var(--shadow); animation: cardIn 0.4s cubic-bezier(0.34,1.2,0.64,1) both; }
+@keyframes cardIn { from{transform:translateY(10px);opacity:0} to{transform:translateY(0);opacity:1} }
+.sum-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.sum-card-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.sum-card-label { font-family: var(--mono); font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-m); flex: 1; }
+.sum-fields { display: flex; flex-direction: column; gap: 8px; }
+.sum-field { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.sum-rank { font-family: var(--mono); font-size: 12px; color: var(--ink-d); width: 16px; text-align: right; flex-shrink: 0; }
+.sum-empty { font-size: 14px; color: var(--ink-d); font-style: italic; }
+.sum-actions { display: flex; gap: 10px; margin-top: 32px; flex-wrap: wrap; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--ink); color: var(--bg); padding: 13px 26px; border-radius: 24px; font-size: 15px; font-family: var(--mono); z-index: 999; opacity: 0; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); pointer-events: none; white-space: nowrap; max-width: 90vw; text-align: center; display: flex; align-items: center; gap: 8px; }
+.toast.on { transform: translateX(-50%) translateY(0); opacity: 1; }
+@media print {
+  .topbar, .sidebar, .progress-strip, .sum-actions { display: none !important; }
+  .canvas { padding: 20px !important; }
+  .sum-card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">INVC <em>Header</em> Slots <span style="font-size:11px;font-family:var(--mono);color:var(--ink-d);font-weight:400;font-style:normal">v2</span></div>
+      <div class="topbar-divider"></div>
+      <div class="round-tabs">
+        <button class="rtab active" id="tab-r1" onclick="goRound(1)">① Anchors</button>
+        <button class="rtab" id="tab-r2" onclick="goRound(2)">② Contextual</button>
+        <button class="rtab" id="tab-sum" onclick="goRound('sum')">③ Summary</button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-ghost" onclick="resetAll()">Reset</button>
+      <button class="btn-export" onclick="exportPDF()">Export PDF</button>
+    </div>
+  </div>
+  <div class="progress-strip"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="main">
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">Field cards</div>
+        <input class="search-input" id="searchInput" placeholder="Search fields…" oninput="filterCards(this.value)" />
+      </div>
+      <div class="sidebar-body" id="sidebarBody"></div>
+    </div>
+    <div class="canvas" id="canvas"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="milestoneRoot"></div>
+<div id="confettiRoot"></div>
+<script>
+const FIELDS=[
+  {id:'supplier_name',     label:'Supplier name',              icon:'🏢', cat:'entity'},
+  {id:'invoice_amt',       label:'Invoice amt + Currency',     icon:'💰', cat:'finance'},
+  {id:'due_date',          label:'Due date',                   icon:'📅', cat:'date'},
+  {id:'invoice_type',      label:'Invoice type',               icon:'🏷️', cat:'meta'},
+  {id:'invoice_date',      label:'Invoice date',               icon:'📆', cat:'date'},
+  {id:'po_number',         label:'PO #',                       icon:'📋', cat:'reference'},
+  {id:'supplier_inv_num',  label:'Supplier invoice #',         icon:'🔢', cat:'reference'},
+  {id:'supplier_number',   label:'Supplier number',            icon:'🔖', cat:'reference'},
+  {id:'channel',           label:'Channel',                    icon:'📡', cat:'meta'},
+  {id:'inv_received_date', label:'Invoice received date',      icon:'📬', cat:'date'},
+  {id:'approver',          label:'Approver',                   icon:'✅', cat:'people'},
+  {id:'approved_by',       label:'Approved by',                icon:'👍', cat:'people'},
+  {id:'approved_date',     label:'Approved date',              icon:'📅', cat:'date'},
+  {id:'match_type',        label:'Match type (2/3-way)',       icon:'🔗', cat:'process'},
+  {id:'goods_receipt',     label:'Goods receipt #',            icon:'📦', cat:'reference'},
+  {id:'business_owner',    label:'Business owner (Non-PO)',    icon:'👤', cat:'people'},
+  {id:'variance',          label:'Amt vs PO variance',         icon:'⚠️', cat:'finance'},
+  {id:'suspected_match',   label:'Suspected match / inv link', icon:'🔍', cat:'process'},
+  {id:'duplicate_of',      label:'Duplicate of #InvLink',      icon:'🔁', cat:'process'},
+  {id:'payment_terms',     label:'Payment terms',              icon:'📜', cat:'finance'},
+  {id:'payment_method',    label:'Payment method',             icon:'💳', cat:'finance'},
+  {id:'payment_date',      label:'Payment date',               icon:'📅', cat:'date'},
+  {id:'cost_center',       label:'Cost center',                icon:'🏗️', cat:'entity'},
+  {id:'erp_number',        label:'ERP #',                      icon:'🖥️', cat:'reference'},
+  {id:'cancelled_by',      label:'Cancelled by',               icon:'🚫', cat:'people'},
+  {id:'cancellation_reason',label:'Cancellation reason',       icon:'❌', cat:'process'},
+  {id:'cancelled_date',    label:'Cancelled date',             icon:'📅', cat:'date'},
+  {id:'rejected_by',       label:'Rejected by',                icon:'👎', cat:'people'},
+  {id:'rejected_reason',   label:'Rejected reason',            icon:'📝', cat:'process'},
+  {id:'rejection_date',    label:'Rejection date',             icon:'📅', cat:'date'},
+  {id:'recalled_by',       label:'Recalled by',                icon:'↩️', cat:'people'},
+  {id:'recall_reason',     label:'Recall reason',              icon:'📝', cat:'process'},
+  {id:'reversal_reason',   label:'Reversal reason code',       icon:'🔄', cat:'process'},
+  {id:'reversal_desc',     label:'Reversal description',       icon:'📝', cat:'process'},
+  {id:'reversal_date',     label:'Reversal date',              icon:'📅', cat:'date'},
+];
+const STATUSES=[
+  {id:'no_invoice',        label:'No invoice',          dot:'#888',    bg:'#F5F5F4', desc:'No invoice attached yet — what must still be visible?'},
+  {id:'draft',             label:'Draft',               dot:'#C48A00', bg:'#FFFBEB', desc:'Invoice in draft — what does the AP specialist need to act?'},
+  {id:'received',          label:'Received',            dot:'#0FA86E', bg:'#F0FDF6', desc:'Invoice received — what contextual info is most critical?'},
+  {id:'suspected_dupe',    label:'Suspected duplicate', dot:'#DC2626', bg:'#FFF5F5', desc:'Suspected duplicate — what helps resolve it?'},
+  {id:'confirmed_dupe',    label:'Confirmed duplicate', dot:'#B91C1C', bg:'#FEF2F2', desc:'Confirmed duplicate — what fields enable the right action?'},
+  {id:'accepted',          label:'Accepted',            dot:'#16A34A', bg:'#F0FDF4', desc:'Invoice accepted — what bridges to the next step?'},
+  {id:'po_error',          label:'PO matching error',   dot:'#DC2626', bg:'#FFF5F5', desc:'PO matching error — what helps resolve the mismatch?'},
+  {id:'po_complete',       label:'PO matching done',    dot:'#0284C7', bg:'#F0F9FF', desc:'PO matching complete — what moves things forward?'},
+  {id:'no_exceptions',     label:'No exceptions found', dot:'#16A34A', bg:'#F0FDF4', desc:'Clean invoice — what confirms everything is in order?'},
+  {id:'exceptions',        label:'Exceptions found',    dot:'#D97706', bg:'#FFFBEB', desc:'Exceptions flagged — what helps triage and act fast?'},
+  {id:'pending_approval',  label:'Pending approval',    dot:'#7C3AED', bg:'#FAF5FF', desc:'Awaiting approval — what helps the approver decide quickly?'},
+  {id:'cancelled',         label:'Cancelled',           dot:'#6B7280', bg:'#F9FAFB', desc:'Invoice cancelled — who did it, why, and when?'},
+  {id:'rejected',          label:'Rejected',            dot:'#DC2626', bg:'#FFF5F5', desc:'Invoice rejected — surface the who, why, and when to close the loop.'},
+  {id:'approval_recalled', label:'Approval recalled',   dot:'#D97706', bg:'#FFFBEB', desc:'Approval pulled back — what does the team need to understand why?'},
+  {id:'approved',          label:'Approved',            dot:'#16A34A', bg:'#F0FDF4', desc:'Approved — who signed off, when, and what comes next?'},
+  {id:'pending_payment',   label:'Pending payment',     dot:'#0284C7', bg:'#F0F9FF', desc:'Approved and queued — what helps confirm payment is on track?'},
+  {id:'paid',              label:'Paid',                dot:'#16A34A', bg:'#F0FDF4', desc:'Paid — what confirms the transaction and closes the record?'},
+  {id:'reversed',          label:'Reversed',            dot:'#7C3AED', bg:'#FAF5FF', desc:'Payment reversed — surface the reason and key dates for audit.'},
+  {id:'partially_paid',    label:'Partially paid',      dot:'#D97706', bg:'#FFFBEB', desc:'Partially paid — what shows remaining balance and next payment step?'},
+];
+const WIT={anchor:{supplier_name:{msg:"Solid start. Everyone needs to know who sent the invoice — even before coffee.",emoji:"☕"},invoice_amt:{msg:"The number that launches a thousand approvals. Good anchor.",emoji:"💸"},due_date:{msg:"Nothing focuses the mind like a deadline. Finance will thank you.",emoji:"📆"},invoice_type:{msg:"Type as an anchor? Bold. It does shape how you read everything else.",emoji:"🏷️"},po_number:{msg:"PO # as an anchor. Matching culture is strong with this one.",emoji:"🔗"},approver:{msg:"Keeping approver front and center. You like accountability.",emoji:"✋"},default:{msg:"Interesting choice for an anchor. Let's see where this goes.",emoji:"🤔"}},ctx:{no_invoice:{msg:"No invoice yet, but you're already planning. Love the optimism.",emoji:"🌱"},draft:{msg:"Draft mode. Things are still fluid — good time to show the essentials.",emoji:"✏️"},received:{msg:"Invoice landed. The clock is ticking. Pick wisely.",emoji:"📬"},suspected_dupe:{msg:"Duplicate detected. Context is everything — what does the team need to decide fast?",emoji:"🔍"},confirmed_dupe:{msg:"Confirmed dupe. Clean resolution time. Less is more.",emoji:"🚫"},accepted:{msg:"Smooth sailing. Keep it clean — no alarm bells needed here.",emoji:"✅"},po_error:{msg:"Something didn't match. Give the specialist what they need without digging.",emoji:"⚠️"},po_complete:{msg:"Matched and ready. Bridge to the next stage with the right fields.",emoji:"🔗"},no_exceptions:{msg:"Clean invoice. This is the happy path. Keep the header calm.",emoji:"🌤️"},exceptions:{msg:"Exceptions found. Triage time. Surface the critical stuff front and centre.",emoji:"🚨"},pending_approval:{msg:"Someone needs to make a call. Give them everything in one glance.",emoji:"🖊️"},cancelled:{msg:"Cancelled. Close the loop cleanly — who, why, when.",emoji:"🚫"},rejected:{msg:"Rejected. The specialist needs to know who said no and why.",emoji:"👎"},approval_recalled:{msg:"Someone pulled it back. Surface the reason before the questions start.",emoji:"↩️"},approved:{msg:"Green light. Who approved it and what happens next?",emoji:"👍"},pending_payment:{msg:"In the queue. What confirms it'll get paid on time?",emoji:"💳"},paid:{msg:"Done. What confirms closure and feeds the audit trail?",emoji:"✅"},reversed:{msg:"Reversed. Audit mode — reason code and dates front and centre.",emoji:"🔄"},partially_paid:{msg:"Partial payment. What shows what's left and what's next?",emoji:"💰"}},complete_anchor:[{title:"Anchors locked!",sub:"Three constants in an ever-changing invoice world.",emoji:"⚓"},{title:"Foundation set.",sub:"These three will follow every invoice, everywhere, always.",emoji:"🏗️"},{title:"The holy trinity.",sub:"Every AP specialist will see these no matter what. Solid choices.",emoji:"✨"}],complete_status:[{title:"Status sorted!",sub:"One down. The AP specialist will know exactly what to do.",emoji:"✓"},{title:"Clean choices.",sub:"These 4 fields tell the story of this status without the noise.",emoji:"🎯"},{title:"Nailed it.",sub:"That's a focused header. Moving on.",emoji:"🚀"}],halfway:{title:"Halfway there!",sub:"9 statuses down, 10 to go. You're on a roll.",emoji:"🏃"},complete_all:{title:"All 19 done!",sub:"You just designed the entire invoice header system. Every status, every scenario. That's a lot of good decisions.",emoji:"🎉"}};
+function getWit(type,id){if(type==='anchor')return WIT.anchor[id]||WIT.anchor.default;return WIT.ctx[id]||{msg:"Every field you add is a decision made.",emoji:"🧩"};}
+let currentRound=1,currentStatusIdx=0,dragField=null,navCollapsed=true;
+let anchors=[null,null,null];
+let ctx={};STATUSES.forEach(s=>{ctx[s.id]=[null,null,null,null];});
+let blanks=[{id:'blank_1',label:''},{id:'blank_2',label:''},{id:'blank_3',label:''},{id:'blank_4',label:''}];
+let shownMilestones=new Set(),lastWitId=null;
+function init(){renderSidebar();renderRound1();}
+const FIELD_GROUPS=[
+  {label:'Supplier',    ids:['supplier_name','supplier_number','supplier_inv_num','erp_number']},
+  {label:'Invoice',     ids:['invoice_type','invoice_amt','invoice_date','inv_received_date','due_date','po_number','goods_receipt','cost_center','channel']},
+  {label:'Finance',     ids:['payment_terms','payment_method','payment_date','variance','match_type']},
+  {label:'Approvals',   ids:['approver','approved_by','approved_date','business_owner']},
+  {label:'Exceptions',  ids:['suspected_match','duplicate_of']},
+  {label:'Resolutions', ids:['cancelled_by','cancellation_reason','cancelled_date','rejected_by','rejected_reason','rejection_date','recalled_by','recall_reason','reversal_reason','reversal_desc','reversal_date']},
+];
+function renderSidebar(filter=''){
+  const body=document.getElementById('sidebarBody');const q=filter.toLowerCase();
+  const inAnchors=anchors.filter(Boolean);
+  const inCtx=currentRound===2?(ctx[STATUSES[currentStatusIdx].id]||[]).filter(Boolean):[];
+  function cardHtml(f){
+    const isA=inAnchors.includes(f.id),isC=inCtx.includes(f.id);
+    const badge=isA?'<span class="fc-badge ab">anchor</span>':isC?'<span class="fc-badge cb">picked</span>':'';
+    const cls=isA?'used-anchor':isC?'used-ctx':'';
+    return `<div class="field-card ${cls}" draggable="true" data-id="${f.id}" ondragstart="onDragStart(event,'${f.id}','standard')" ondragend="onDragEnd(event)"><span class="fc-icon">${f.icon}</span><span class="fc-label">${f.label}</span>${badge}</div>`;
+  }
+  let html='';
+  if(q){
+    const filtered=FIELDS.filter(f=>f.label.toLowerCase().includes(q)||f.cat.toLowerCase().includes(q));
+    if(filtered.length) html+='<div class="card-section-label">Results</div>';
+    filtered.forEach(f=>{html+=cardHtml(f);});
+  } else {
+    FIELD_GROUPS.forEach(g=>{
+      const fields=g.ids.map(id=>FIELDS.find(f=>f.id===id)).filter(Boolean);
+      if(!fields.length) return;
+      html+=`<div class="card-section-label">${g.label}</div>`;
+      fields.forEach(f=>{html+=cardHtml(f);});
+    });
+  }
+  if(!q||'custom blank'.includes(q)){
+    html+='<div class="card-section-label" style="margin-top:8px">Custom</div>';
+    blanks.forEach(b=>{
+      html+=`<div class="blank-card" draggable="${!!b.label}" data-id="${b.id}" ondragstart="onDragStart(event,'${b.id}','blank')" ondragend="onDragEnd(event)"><span class="fc-icon">✏️</span><input class="blank-input" id="bi-${b.id}" value="${b.label}" placeholder="Name this card…" onclick="event.stopPropagation()" oninput="updateBlankLabel('${b.id}',this.value)" onkeydown="if(event.key==='Enter')this.blur()" /></div>`;
+    });
+    html+='<button class="add-blank-btn" onclick="addBlank()">+ Add custom card</button>';
+  }
+  body.innerHTML=html;
+}
+function filterCards(q){renderSidebar(q);}
+function updateBlankLabel(id,val){const b=blanks.find(x=>x.id===id);if(b){b.label=val;const el=document.querySelector(`.blank-card[data-id="${id}"]`);if(el)el.draggable=!!val;}}
+function addBlank(){blanks.push({id:'blank_'+Date.now(),label:''});renderSidebar(document.getElementById('searchInput').value);}
+function goRound(r){currentRound=r;['r1','r2','sum'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active',x===(r===1?'r1':r===2?'r2':'sum')));updateProgress();if(r===1)renderRound1();else if(r===2)renderRound2();else renderSummary();}
+function updateProgress(){const f=anchors.filter(Boolean).length;const c=Object.values(ctx).reduce((a,arr)=>a+arr.filter(Boolean).length,0);const pct=Math.round(((f+c)/(3+STATUSES.length*4))*100);document.getElementById('progressFill').style.width=pct+'%';}
+function renderRound1(){
+  const canvas=document.getElementById('canvas');
+  const filled=anchors.filter(Boolean).length,allFilled=filled===3;
+  const lastAnchor=[...anchors].reverse().find(Boolean);
+  let witHtml='';
+  if(lastAnchor&&lastAnchor!==lastWitId){lastWitId=lastAnchor;const w=getWit('anchor',lastAnchor);witHtml=`<div class="wit-banner"><div class="wit-label">${w.emoji} Ankur's canvas</div><div class="wit-text">${w.msg}</div></div>`;}
+  else if(!lastAnchor){witHtml='<div class="wit-banner"><div class="wit-label">💡 Getting started</div><div class="wit-text">Three slots. These fields follow every invoice, every status, every time. Make them count.</div></div>';}
+  let slotsHtml='';
+  for(let i=0;i<3;i++){const fid=anchors[i];const f=fid?(FIELDS.find(x=>x.id===fid)||blanks.find(x=>x.id===fid)):null;const isB=fid&&blanks.find(x=>x.id===fid);slotsHtml+=f?`<div class="slot anchor-slot" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,${i},'anchor')"><div class="slot-filled af${isB?' bf':''}"><span class="slot-num">A${i+1}</span><div class="sf-icon">${isB?'✏️':f.icon}</div><div class="sf-label">${f.label||'Unnamed card'}</div><div class="sf-sub">always on</div><button class="sf-rm" onclick="removeSlot(${i},'anchor')">✕</button></div></div>`:`<div class="slot anchor-slot" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,${i},'anchor')"><span class="slot-num">A${i+1}</span><div class="slot-hint"><span class="pl">+</span>Drop a field here</div></div>`;}
+  canvas.innerHTML=`<div style="margin-bottom:24px"><div class="r1-eyebrow">Round 1 of 2 · ${filled}/3 slots filled</div><h1 class="r1-title">Always-on <em>Anchors</em></h1><p class="r1-desc">Pick the 3 fields that must always be visible in every invoice header, regardless of status. Drag from the sidebar.</p>${allFilled?`<div style="margin-top:12px;display:flex;align-items:center;gap:10px"><span style="font-size:12px;color:var(--green);font-family:var(--mono)">✓ Anchors locked</span><button class="btn-export" style="background:#1A05A2" onclick="goRound(2)">Continue to Round 2 →</button></div>`:`<div style="margin-top:10px;font-size:11px;color:var(--ink-d);font-family:var(--mono)">${3-filled} slot${3-filled===1?'':'s'} remaining</div>`}</div><div class="anchor-slots">${slotsHtml}</div>${witHtml}`;
+  renderSidebar(document.getElementById('searchInput').value);updateProgress();
+}
+function renderRound2(){
+  const canvas=document.getElementById('canvas');const s=STATUSES[currentStatusIdx];const picks=ctx[s.id];const filled=picks.filter(Boolean).length,allFilled=filled===4;
+  const doneCount=STATUSES.filter(st=>ctx[st.id].filter(Boolean).length===4).length;
+  let navHtml=STATUSES.map((st,i)=>{const isDone=ctx[st.id].filter(Boolean).length===4,isActive=i===currentStatusIdx;return `<button class="snav-btn ${isActive?'active':isDone?'done':''}" onclick="switchStatus(${i})"><span class="sdot" style="background:${isActive?'white':isDone?'var(--ctx)':st.dot}"></span>${st.label}${isDone&&!isActive?' ✓':''}</button>`;}).join('');
+  const doneLabel=`${doneCount}/${STATUSES.length} done`;
+  const navWrapHtml=navCollapsed?`<button class="snav-toggle" onclick="toggleNav()"><span class="sdot" style="background:${s.dot}"></span><span>${s.label}</span><span class="snav-chevron">▼ ${doneLabel}</span></button>`:`<div class="status-nav">${navHtml}</div><button class="snav-toggle" onclick="toggleNav()" style="margin-top:-8px;margin-bottom:22px"><span class="snav-chevron">▲ collapse</span></button>`;
+  const lockedAnchors=anchors.filter(Boolean).map(id=>FIELDS.find(x=>x.id===id)||blanks.find(x=>x.id===id)).filter(Boolean);
+  const anchorRefHtml=`<div class="anchor-ref"><div class="anchor-ref-label">🔒 Always-on anchors</div><div class="anchor-ref-tags">${lockedAnchors.length?lockedAnchors.map(f=>`<div class="anchor-ref-tag">${f.icon||'✏️'} ${f.label||'Unnamed'}</div>`).join(''):'<span class="anchor-ref-empty">Go back to Round 1 to set anchors</span>'}</div></div>`;
+  const w=getWit('ctx',s.id);
+  const witHtml=`<div class="wit-banner" style="border-left-color:${s.dot};margin-top:0;margin-bottom:18px"><div class="wit-label">${w.emoji} ${s.label}</div><div class="wit-text">${w.msg}</div></div>`;
+  let slotsHtml='';
+  for(let i=0;i<4;i++){const fid=picks[i];const f=fid?(FIELDS.find(x=>x.id===fid)||blanks.find(x=>x.id===fid)):null;const isB=fid&&blanks.find(x=>x.id===fid);slotsHtml+=f?`<div class="slot ctx-slot" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,${i},'ctx')"><div class="slot-filled ${isB?'bf':'cf'}"><span class="slot-num">S${i+4}</span><div class="sf-icon">${isB?'✏️':f.icon}</div><div class="sf-label">${f.label||'Unnamed'}</div><div class="sf-sub">${s.label}</div><button class="sf-rm" onclick="removeSlot(${i},'ctx')">✕</button></div></div>`:`<div class="slot ctx-slot" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,${i},'ctx')"><span class="slot-num">S${i+4}</span><div class="slot-hint"><span class="pl">+</span>Drop a field here</div></div>`;}
+  canvas.innerHTML=`<div style="margin-bottom:18px"><div class="r1-eyebrow">Round 2 of 2 · ${doneCount}/${STATUSES.length} statuses complete</div><h1 class="r1-title">Contextual <em>Fields</em></h1><p class="r1-desc">Pick 4 fields per invoice status. Each is a clean slate.</p></div>${navWrapHtml}<div class="status-info" style="background:${s.bg};border-color:${s.dot}40"><div class="status-info-header"><div class="status-dot" style="background:${s.dot}"></div><div class="status-name">${s.label}</div>${allFilled?'<span class="complete-badge">✓ Complete</span>':`<span style="font-family:var(--mono);font-size:9px;color:var(--ink-d);margin-left:auto">${4-filled} left</span>`}</div><div class="status-desc">${s.desc}</div></div>${anchorRefHtml}<div class="ctx-slots" style="margin-bottom:18px">${slotsHtml}</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${currentStatusIdx>0?`<button class="btn-ghost" onclick="switchStatus(${currentStatusIdx-1})">← Previous</button>`:''} ${currentStatusIdx<STATUSES.length-1?`<button class="btn-export" style="background:#1A05A2" onclick="switchStatus(${currentStatusIdx+1})">Next status →</button>`:`<button class="btn-export" onclick="goRound('sum')">See summary →</button>`}</div>`;
+  renderSidebar(document.getElementById('searchInput').value);updateProgress();
+}
+function switchStatus(i){currentStatusIdx=i;renderRound2();}
+function toggleNav(){navCollapsed=!navCollapsed;renderRound2();}
+function renderSummary(){
+  const canvas=document.getElementById('canvas');
+  const lockedAnchors=anchors.filter(Boolean).map(id=>FIELDS.find(x=>x.id===id)||blanks.find(x=>x.id===id)).filter(Boolean);
+  const doneCount=STATUSES.filter(s=>ctx[s.id].filter(Boolean).length===4).length;
+  const anchorTagsHtml=lockedAnchors.map((f,i)=>`<div class="sum-anchor-tag" style="animation-delay:${i*0.06}s">${f.icon||'✏️'} ${f.label||'Unnamed'}</div>`).join('')||'<span class="sum-empty">No anchors set yet</span>';
+  const statusCardsHtml=STATUSES.map((s,si)=>{const picks=ctx[s.id].filter(Boolean).map(id=>FIELDS.find(x=>x.id===id)||blanks.find(x=>x.id===id)).filter(Boolean);return `<div class="sum-card" style="animation-delay:${si*0.04}s"><div class="sum-card-header"><div class="sum-card-dot" style="background:${s.dot}"></div><div class="sum-card-label">${s.label}</div>${picks.length===4?'<span class="complete-badge">✓</span>':''}</div><div class="sum-fields">${picks.length?picks.map((f,i)=>`<div class="sum-field"><div class="sum-rank">${i+1}</div><span style="font-size:13px">${f.icon||'✏️'}</span><span>${f.label||'Unnamed'}</span></div>`).join(''):'<span class="sum-empty">Not filled yet</span>'}</div></div>`;}).join('');
+  canvas.innerHTML=`<div class="summary-screen"><h2 class="sum-title">Header <em>Design</em></h2><p class="sum-sub">${doneCount===STATUSES.length&&anchors.filter(Boolean).length===3?'🎉 Complete — this header system is ready to share.':doneCount+' of '+STATUSES.length+' statuses complete · '+anchors.filter(Boolean).length+' anchors set'}</p><div class="sum-section"><div class="sum-section-title">🔒 Always-on anchors — every status</div><div class="sum-anchor-row">${anchorTagsHtml}</div></div><div class="sum-section"><div class="sum-section-title">🔄 Contextual fields — by status</div><div class="sum-grid">${statusCardsHtml}</div></div><div class="sum-actions"><button class="btn-export" onclick="exportPDF()">Export as PDF</button><button class="btn-ghost" onclick="goRound(1)">← Round 1</button><button class="btn-ghost" onclick="goRound(2)">← Round 2</button><button class="btn-ghost" style="color:var(--anchor);border-color:rgba(222,26,88,0.2)" onclick="resetAll()">Reset all</button></div></div>`;
+  updateProgress();
+}
+function onDragStart(e,id,type){dragField={id,type};e.currentTarget.classList.add('dragging');e.dataTransfer.effectAllowed='copy';}
+function onDragEnd(e){e.currentTarget.classList.remove('dragging');dragField=null;}
+function onDragOver(e){e.preventDefault();e.currentTarget.classList.add('drag-over');}
+function onDragLeave(e){e.currentTarget.classList.remove('drag-over');}
+function onDrop(e,slotIdx,slotType){e.preventDefault();e.currentTarget.classList.remove('drag-over');if(!dragField)return;placeField(dragField.id,slotIdx,slotType);}
+function placeField(fieldId,slotIdx,slotType){
+  const prevA=[...anchors];const prevC=currentRound===2?[...ctx[STATUSES[currentStatusIdx].id]]:[];
+  if(slotType==='anchor'){const ex=anchors.indexOf(fieldId);if(ex!==-1&&ex!==slotIdx)anchors[ex]=null;anchors[slotIdx]=fieldId;renderRound1();checkAnchorMilestone(prevA);}
+  else{const s=STATUSES[currentStatusIdx];const ex=ctx[s.id].indexOf(fieldId);if(ex!==-1&&ex!==slotIdx)ctx[s.id][ex]=null;ctx[s.id][slotIdx]=fieldId;renderRound2();checkCtxMilestone(prevC,s);}
+}
+function removeSlot(slotIdx,slotType){if(slotType==='anchor'){anchors[slotIdx]=null;renderRound1();}else{ctx[STATUSES[currentStatusIdx].id][slotIdx]=null;renderRound2();}}
+function checkAnchorMilestone(prev){
+  if(anchors.filter(Boolean).length===3&&prev.filter(Boolean).length!==3&&!shownMilestones.has('anchors')){
+    shownMilestones.add('anchors');spawnConfetti();
+    const p=WIT.complete_anchor[Math.floor(Math.random()*WIT.complete_anchor.length)];
+    showMilestone(p.emoji,p.title,p.sub,'Round 2 →',()=>goRound(2));
+  }
+}
+function checkCtxMilestone(prev,s){
+  if(ctx[s.id].filter(Boolean).length===4&&prev.filter(Boolean).length!==4&&!shownMilestones.has('ctx-'+s.id)){
+    shownMilestones.add('ctx-'+s.id);
+    const doneCount=STATUSES.filter(st=>ctx[st.id].filter(Boolean).length===4).length;
+    if(doneCount===STATUSES.length&&!shownMilestones.has('all')){
+      shownMilestones.add('all');spawnConfetti(120);const m=WIT.complete_all;showMilestone(m.emoji,m.title,m.sub,'See summary →',()=>goRound('sum'));
+    } else if(doneCount===9&&!shownMilestones.has('half')){
+      shownMilestones.add('half');spawnConfetti(40);const m=WIT.halfway;showMilestone(m.emoji,m.title,m.sub,'Keep going →',null,true);
+    } else {
+      const p=WIT.complete_status[Math.floor(Math.random()*WIT.complete_status.length)];
+      spawnConfetti(18);showMilestone(p.emoji,p.title,p.sub,'Keep going →',null,true);
+    }
+  }
+}
+function showMilestone(emoji,title,sub,ctaLabel,onCta,autoClose){
+  const root=document.getElementById('milestoneRoot');
+  root.innerHTML=`<div class="milestone-overlay" id="milestoneOverlay"><div class="milestone-card" id="milestoneCard"><span class="milestone-emoji">${emoji}</span><div class="milestone-title">${title}</div><div class="milestone-sub">${sub}</div><button class="milestone-btn" onclick="closeMilestone(${!!onCta})">${ctaLabel}</button></div></div>`;
+  if(autoClose)setTimeout(()=>closeMilestone(false,onCta),2000);
+  // store onCta
+  window._milestoneCta=onCta;
+}
+function closeMilestone(runCta){
+  const card=document.getElementById('milestoneCard');if(!card)return;
+  card.classList.add('milestone-out');
+  setTimeout(()=>{document.getElementById('milestoneRoot').innerHTML='';if(runCta&&window._milestoneCta)window._milestoneCta();},300);
+}
+function spawnConfetti(count=60){
+  const root=document.getElementById('confettiRoot');const colors=['#C8420A','#1A5C96','#1A7A4A','#F5C842','#7C3AED','#DC2626','#0FA86E'];
+  root.innerHTML='<div class="confetti-wrap" id="confettiWrap"></div>';const wrap=document.getElementById('confettiWrap');
+  for(let i=0;i<count;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;width:${6+Math.random()*6}px;height:${6+Math.random()*6}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50%':'2px'};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.5}s;`;wrap.appendChild(el);}
+  setTimeout(()=>{root.innerHTML='';},4000);
+}
+function showToast(msg,icon=''){const t=document.getElementById('toast');t.innerHTML=icon?`<span>${icon}</span><span>${msg}</span>`:msg;t.classList.add('on');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('on'),2600);}
+function exportPDF(){goRound('sum');setTimeout(()=>window.print(),400);}
+function resetAll(){if(!confirm('Start fresh? All your picks will be cleared.'))return;anchors=[null,null,null];STATUSES.forEach(s=>{ctx[s.id]=[null,null,null,null];});blanks=[{id:'blank_1',label:''},{id:'blank_2',label:''},{id:'blank_3',label:''},{id:'blank_4',label:''}];currentStatusIdx=0;shownMilestones=new Set();lastWitId=null;goRound(1);showToast('Fresh start. Go get em.','✨');}
+init();
+</script>
+</body>
+</html>
